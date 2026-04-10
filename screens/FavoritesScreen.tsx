@@ -1,14 +1,26 @@
+import { Ionicons } from "@expo/vector-icons";
 import React from "react";
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import BottomTabBar from "../components/BottomTabBar";
-import mockData, { Product } from "../data/mockData";
+import ErrorScreen from "./ErrorScreen";
 
 type Props = {
   onGoHome: () => void;
   onGoExplore: () => void;
-  onGoCart?: () => void;
-  onGoFavourite?: () => void;
-  onGoAccount?: () => void;
+  onGoCart: () => void;
+  onGoFavourite: () => void;
+  onGoAccount: () => void;
+  showError: boolean;
+  onShowError: () => void;
+  onCloseError: () => void;
+  onRetryError: () => void;
+  onBackHomeFromError: () => void;
 };
 
 export default function FavoritesScreen({
@@ -17,61 +29,101 @@ export default function FavoritesScreen({
   onGoCart,
   onGoFavourite,
   onGoAccount,
+  showError,
+  onShowError,
+  onCloseError,
+  onRetryError,
+  onBackHomeFromError,
 }: Props) {
-  const data: Product[] = mockData.homeProducts.slice(0, 5);
-
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Favourite</Text>
-
-      <FlatList
-        data={data}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingBottom: 20 }}
-        renderItem={({ item }) => (
-          <View style={styles.item}>
-            <View>
-              <Text style={styles.name}>{item.title}</Text>
-              <Text style={styles.sub}>{item.subtitle}</Text>
-            </View>
-            <Text style={styles.price}>{item.price}</Text>
-          </View>
-        )}
-      />
-
-      <TouchableOpacity style={styles.button}>
-        <Text style={styles.buttonText}>Add All To Cart</Text>
-      </TouchableOpacity>
-
-      <BottomTabBar
-        active="favourite"
+  if (showError) {
+    return (
+      <ErrorScreen
+        onClose={onCloseError}
+        onRetry={onRetryError}
+        onBackHome={onBackHomeFromError}
         onGoHome={onGoHome}
         onGoExplore={onGoExplore}
         onGoCart={onGoCart}
         onGoFavourite={onGoFavourite}
         onGoAccount={onGoAccount}
       />
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Favourite</Text>
+
+      <View style={styles.item}>
+        <Image
+          source={{
+            uri: "https://cdn-icons-png.flaticon.com/512/2553/2553691.png",
+          }}
+          style={styles.image}
+        />
+
+        <View style={styles.info}>
+          <Text style={styles.name}>Sprite Can</Text>
+          <Text style={styles.sub}>325ml, Price</Text>
+        </View>
+
+        <Text style={styles.price}>$1.50</Text>
+        <Ionicons name="chevron-forward" size={18} color="#181725" />
+      </View>
+
+      <TouchableOpacity
+        style={styles.addButton}
+        activeOpacity={0.85}
+        onPress={onShowError}
+      >
+        <Text style={styles.addButtonText}>Add All To Cart</Text>
+      </TouchableOpacity>
+
+      <View style={styles.bottomBarWrap}>
+        <BottomTabBar
+          active="favourite"
+          onGoHome={onGoHome}
+          onGoExplore={onGoExplore}
+          onGoCart={onGoCart}
+          onGoFavourite={onGoFavourite}
+          onGoAccount={onGoAccount}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff", paddingTop: 20 },
+  container: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+    paddingTop: 58,
+  },
   title: {
     fontSize: 20,
     fontWeight: "700",
     textAlign: "center",
     color: "#181725",
-    marginBottom: 10,
+    marginBottom: 18,
   },
   item: {
-    paddingHorizontal: 20,
-    paddingVertical: 16,
+    height: 77,
+    marginHorizontal: 25,
+    borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E2E2",
+    borderColor: "#E2E2E2",
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    paddingHorizontal: 4,
+  },
+  image: {
+    width: 32,
+    height: 32,
+    resizeMode: "contain",
+    marginRight: 14,
+  },
+  info: {
+    flex: 1,
   },
   name: {
     fontSize: 16,
@@ -81,24 +133,34 @@ const styles = StyleSheet.create({
   sub: {
     fontSize: 14,
     color: "#7C7C7C",
-    marginTop: 4,
+    marginTop: 2,
   },
   price: {
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: 18,
+    fontWeight: "600",
     color: "#181725",
+    marginRight: 10,
   },
-  button: {
-    marginHorizontal: 20,
-    marginBottom: 12,
+  addButton: {
+    position: "absolute",
+    left: 25,
+    right: 25,
+    bottom: 110,
+    height: 67,
+    borderRadius: 19,
     backgroundColor: "#53B175",
-    borderRadius: 18,
-    paddingVertical: 18,
+    justifyContent: "center",
     alignItems: "center",
   },
-  buttonText: {
-    color: "#fff",
-    fontSize: 16,
+  addButtonText: {
+    color: "#FFFFFF",
+    fontSize: 18,
     fontWeight: "600",
+  },
+  bottomBarWrap: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
 });

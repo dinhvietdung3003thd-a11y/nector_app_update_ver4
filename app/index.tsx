@@ -1,10 +1,12 @@
 import React, { useState } from "react";
+import AccountScreen from "../screens/AccountScreen";
 import BeveragesScreen from "../screens/BeveragesScreen";
 import CartScreen from "../screens/CartScreen";
 import ExploreScreen from "../screens/ExploreScreen";
 import FavoritesScreen from "../screens/FavoritesScreen";
 import FilterScreen from "../screens/FilterScreen";
 import HomeScreen from "../screens/HomeScreen";
+import OrderAcceptedScreen from "../screens/OrderAcceptedScreen";
 import ProductDetailScreen from "../screens/ProductDetailScreen";
 import SearchScreen from "../screens/SearchScreen";
 
@@ -16,11 +18,15 @@ type ScreenName =
   | "search"
   | "filters"
   | "cart"
-  | "favourite";
+  | "favourite"
+  | "orderAccepted"
+  | "account";
 
 export default function Index() {
   const [screen, setScreen] = useState<ScreenName>("home");
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [showCheckout, setShowCheckout] = useState(false);
+  const [showError, setShowError] = useState(false);
 
   switch (screen) {
     case "home":
@@ -33,6 +39,7 @@ export default function Index() {
           }}
           onGoCart={() => setScreen("cart")}
           onGoFavourite={() => setScreen("favourite")}
+          onGoAccount={() => setScreen("account")}
         />
       );
 
@@ -51,6 +58,7 @@ export default function Index() {
           onGoExplore={() => setScreen("explore")}
           onGoCart={() => setScreen("cart")}
           onGoFavourite={() => setScreen("favourite")}
+          onGoAccount={() => setScreen("account")}
         />
       );
 
@@ -66,7 +74,7 @@ export default function Index() {
           onGoExplore={() => setScreen("explore")}
           onGoCart={() => setScreen("cart")}
           onGoFavourite={() => setScreen("favourite")}
-          onGoAccount={() => {}}
+          onGoAccount={() => setScreen("account")}
         />
       );
 
@@ -100,7 +108,7 @@ export default function Index() {
           onGoExplore={() => setScreen("explore")}
           onGoCart={() => setScreen("cart")}
           onGoFavourite={() => setScreen("favourite")}
-          onGoAccount={() => {}}
+          onGoAccount={() => setScreen("account")}
         />
       );
 
@@ -119,7 +127,25 @@ export default function Index() {
           onGoExplore={() => setScreen("explore")}
           onGoCart={() => setScreen("cart")}
           onGoFavourite={() => setScreen("favourite")}
-          onGoAccount={() => {}}
+          onGoAccount={() => setScreen("account")}
+          showCheckout={showCheckout}
+          onCloseCheckout={() => setShowCheckout(false)}
+          onOpenCheckout={() => {
+            if (showCheckout) {
+              setShowCheckout(false);
+              setScreen("orderAccepted");
+            } else {
+              setShowCheckout(true);
+            }
+          }}
+        />
+      );
+
+    case "orderAccepted":
+      return (
+        <OrderAcceptedScreen
+          onTrackOrder={() => setScreen("favourite")}
+          onBackHome={() => setScreen("home")}
         />
       );
 
@@ -130,11 +156,41 @@ export default function Index() {
           onGoExplore={() => setScreen("explore")}
           onGoCart={() => setScreen("cart")}
           onGoFavourite={() => setScreen("favourite")}
-          onGoAccount={() => {}}
+          onGoAccount={() => setScreen("account")}
+          showError={showError}
+          onShowError={() => setShowError(true)}
+          onCloseError={() => setShowError(false)}
+          onRetryError={() => setShowError(false)}
+          onBackHomeFromError={() => {
+            setShowError(false);
+            setScreen("home");
+          }}
+        />
+      );
+
+    case "account":
+      return (
+        <AccountScreen
+          onGoHome={() => setScreen("home")}
+          onGoExplore={() => setScreen("explore")}
+          onGoCart={() => setScreen("cart")}
+          onGoFavourite={() => setScreen("favourite")}
+          onGoAccount={() => setScreen("account")}
         />
       );
 
     default:
-      return <HomeScreen onExplore={() => setScreen("explore")} onOpenProduct={() => {}} onGoCart={() => setScreen("cart")} onGoFavourite={() => setScreen("favourite")} />;
+      return (
+        <HomeScreen
+          onExplore={() => setScreen("explore")}
+          onOpenProduct={(item: any) => {
+            setSelectedProduct(item);
+            setScreen("productDetail");
+          }}
+          onGoCart={() => setScreen("cart")}
+          onGoFavourite={() => setScreen("favourite")}
+          onGoAccount={() => setScreen("account")}
+        />
+      );
   }
 }

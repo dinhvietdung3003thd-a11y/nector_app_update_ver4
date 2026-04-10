@@ -1,14 +1,19 @@
+import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import BottomTabBar from "../components/BottomTabBar";
 import mockData from "../data/mockData";
+import CheckoutScreen from "./CheckoutScreen";
 
 type Props = {
   onGoHome: () => void;
   onGoExplore: () => void;
-  onGoCart?: () => void;
-  onGoFavourite?: () => void;
-  onGoAccount?: () => void;
+  onGoCart: () => void;
+  onGoFavourite: () => void;
+  onGoAccount: () => void;
+  onOpenCheckout: () => void;
+  showCheckout: boolean;
+  onCloseCheckout: () => void;
 };
 
 export default function CartScreen({
@@ -17,8 +22,11 @@ export default function CartScreen({
   onGoCart,
   onGoFavourite,
   onGoAccount,
+  onOpenCheckout,
+  showCheckout,
+  onCloseCheckout,
 }: Props) {
-  const data = mockData.homeProducts.slice(0, 4);
+  const data = mockData.homeProducts.slice(0, 2);
 
   return (
     <View style={styles.container}>
@@ -31,33 +39,39 @@ export default function CartScreen({
         renderItem={({ item, index }) => (
           <View style={styles.item}>
             <Image source={{ uri: item.image }} style={styles.image} />
+
             <View style={styles.info}>
-              <Text style={styles.name}>{item.title}</Text>
-              <Text style={styles.sub}>{item.subtitle}</Text>
+              <Text style={styles.name}>
+                {index === 0 ? "Bell Pepper Red" : "Egg Chicken Red"}
+              </Text>
+              <Text style={styles.sub}>
+                {index === 0 ? "1kg, Price" : "4pcs, Price"}
+              </Text>
+
+              <View style={styles.qtyWrap}>
+                <TouchableOpacity style={styles.qtyBtn}>
+                  <Text style={styles.minus}>-</Text>
+                </TouchableOpacity>
+
+                <Text style={styles.qtyValue}>1</Text>
+
+                <TouchableOpacity style={styles.qtyBtn}>
+                  <Text style={styles.plus}>+</Text>
+                </TouchableOpacity>
+              </View>
             </View>
 
-            <View style={styles.qtyWrap}>
-              <TouchableOpacity style={styles.qtyBtn}>
-                <Text style={styles.qtyText}>-</Text>
-              </TouchableOpacity>
+            <TouchableOpacity style={styles.closeItem}>
+              <Ionicons name="close" size={20} color="#B3B3B3" />
+            </TouchableOpacity>
 
-              <Text style={styles.qtyValue}>1</Text>
-
-              <TouchableOpacity style={styles.qtyBtn}>
-                <Text style={styles.qtyText}>+</Text>
-              </TouchableOpacity>
-            </View>
-
-            <Text style={styles.price}>
-              {index === 2 ? "$3.00" : index === 3 ? "$2.99" : item.price}
-            </Text>
+            <Text style={styles.price}>{index === 0 ? "$4.99" : "$4.99"}</Text>
           </View>
         )}
       />
 
-      <TouchableOpacity style={styles.checkoutButton}>
+      <TouchableOpacity style={styles.checkoutButton} onPress={onOpenCheckout} activeOpacity={0.85}>
         <Text style={styles.checkoutText}>Go to Checkout</Text>
-        <Text style={styles.totalText}>$12.96</Text>
       </TouchableOpacity>
 
       <BottomTabBar
@@ -68,6 +82,10 @@ export default function CartScreen({
         onGoFavourite={onGoFavourite}
         onGoAccount={onGoAccount}
       />
+
+      {showCheckout && (
+        <CheckoutScreen onClose={onCloseCheckout} onPlaceOrder={onOpenCheckout} />
+      )}
     </View>
   );
 }
@@ -92,15 +110,16 @@ const styles = StyleSheet.create({
   item: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 18,
+    paddingVertical: 22,
     borderBottomWidth: 1,
     borderBottomColor: "#E2E2E2",
+    position: "relative",
   },
   image: {
     width: 70,
     height: 70,
     borderRadius: 12,
-    marginRight: 15,
+    marginRight: 18,
   },
   info: {
     flex: 1,
@@ -114,38 +133,49 @@ const styles = StyleSheet.create({
   sub: {
     fontSize: 14,
     color: "#7C7C7C",
+    marginBottom: 18,
   },
   qtyWrap: {
     flexDirection: "row",
     alignItems: "center",
-    marginRight: 16,
   },
   qtyBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 12,
+    width: 45,
+    height: 45,
+    borderRadius: 17,
     borderWidth: 1,
     borderColor: "#E2E2E2",
     justifyContent: "center",
     alignItems: "center",
   },
-  qtyText: {
-    fontSize: 18,
+  minus: {
+    fontSize: 22,
+    color: "#B3B3B3",
+    fontWeight: "600",
+  },
+  plus: {
+    fontSize: 22,
     color: "#53B175",
-    fontWeight: "700",
+    fontWeight: "600",
   },
   qtyValue: {
-    marginHorizontal: 12,
-    fontSize: 16,
+    marginHorizontal: 18,
+    fontSize: 18,
     fontWeight: "600",
     color: "#181725",
   },
+  closeItem: {
+    position: "absolute",
+    top: 18,
+    right: 0,
+  },
   price: {
+    position: "absolute",
+    right: 0,
+    bottom: 34,
     fontSize: 18,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#181725",
-    minWidth: 54,
-    textAlign: "right",
   },
   checkoutButton: {
     position: "absolute",
@@ -155,7 +185,6 @@ const styles = StyleSheet.create({
     height: 67,
     borderRadius: 19,
     backgroundColor: "#53B175",
-    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -163,16 +192,5 @@ const styles = StyleSheet.create({
     color: "#FFF",
     fontSize: 18,
     fontWeight: "600",
-  },
-  totalText: {
-    position: "absolute",
-    right: 18,
-    color: "#FFF",
-    fontSize: 12,
-    fontWeight: "600",
-    backgroundColor: "rgba(0,0,0,0.12)",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
   },
 });
